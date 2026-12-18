@@ -3,35 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Proyecto | Mi-repositorio-WEB</title>
+  <title>Visor de Documentos | Mi-repositorio-WEB</title>
   <style>
     :root {
-      --bg: #f6f8fa;
+      --bg: #f4f6f9;
       --surface: #ffffff;
       --text: #1f2328;
-      --muted: #656d76;
+      --muted: #59636e;
       --accent: #0969da;
       --accent-hover: #0550ae;
       --border: #d0d7de;
       --radius: 10px;
+      --shadow: 0 8px 24px rgba(140, 149, 159, 0.2);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
-    /* Barra de navegación */
+
+    /* Header */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
     .nav-container {
-      max-width: 960px;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -40,26 +42,23 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    .brand { font-weight: 700; font-size: 1.1rem; color: var(--text); text-decoration: none; }
+    .brand { font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
     nav { display: flex; gap: 8px; }
     nav a {
       text-decoration: none;
       color: var(--muted);
-      padding: 6px 12px;
+      padding: 6px 14px;
       border-radius: 6px;
       font-weight: 500;
       font-size: 0.95rem;
     }
-    nav a:hover, nav a.active {
-      background: #eaf2ff;
-      color: var(--accent);
-    }
+    nav a:hover, nav a.active { background: #eaf2ff; color: var(--accent); }
 
-    /* Contenido principal */
+    /* Contenedor principal */
     main {
-      max-width: 960px;
-      margin: 30px auto;
-      padding: 0 20px;
+      max-width: 1080px;
+      margin: 28px auto;
+      padding: 0 20px 40px;
     }
     .section { display: none; }
     .section.active { display: block; }
@@ -69,33 +68,43 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
-      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     h1 { font-size: 1.8rem; margin-bottom: 10px; }
-    h2 { font-size: 1.3rem; margin-bottom: 14px; }
-    p { color: var(--muted); margin-bottom: 12px; }
+    h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
 
-    /* Buscador y ruta */
-    .toolbar {
+    /* Breadcrumb y controles */
+    .breadcrumb {
       display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
       flex-wrap: wrap;
       align-items: center;
-    }
-    .breadcrumb {
+      gap: 6px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
       font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .breadcrumb button {
       background: none;
       border: none;
       color: var(--accent);
       cursor: pointer;
-      font-size: 0.9rem;
       font-weight: 600;
+      font-size: 0.9rem;
       padding: 0;
+    }
+    .breadcrumb button:hover { text-decoration: underline; }
+    .breadcrumb span.sep { color: var(--muted); }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
     }
     .search-input {
       flex: 1;
@@ -105,25 +114,84 @@
       border-radius: 6px;
       font-size: 0.95rem;
     }
-
-    /* Lista de archivos */
-    .file-list { display: flex; flex-direction: column; gap: 10px; }
-    .file-item {
+    .filters {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .filter-btn {
+      padding: 5px 12px;
+      border: 1px solid var(--border);
       background: var(--surface);
+      color: var(--muted);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Cuadrícula de archivos */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .file-card {
       border: 1px solid var(--border);
       border-radius: 8px;
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       gap: 12px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .file-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .file-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .file-icon { font-size: 1.8rem; line-height: 1; }
+    .file-info { min-width: 0; flex: 1; }
+    .file-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      word-break: break-word;
+      margin-bottom: 3px;
+    }
+    .file-meta { font-size: 0.8rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #eaeef2;
+      color: #24292f;
+      margin-left: 6px;
+    }
+    .badge.pdf { background: #ffebe9; color: #cf222e; }
+    .badge.img { background: #dafbe1; color: #1a7f37; }
+    .badge.code { background: #ddf4ff; color: #0969da; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
       flex-wrap: wrap;
     }
-    .file-info { display: flex; align-items: center; gap: 10px; }
-    .file-icon { font-size: 1.3rem; }
-    .file-name { font-weight: 600; color: var(--text); }
-    .file-meta { font-size: 0.8rem; color: var(--muted); }
-    .actions { display: flex; gap: 8px; }
     .btn {
       text-decoration: none;
       font-size: 0.85rem;
@@ -142,13 +210,107 @@
       color: #fff;
     }
     .btn-primary:hover { background: var(--accent-hover); }
+
+    /* Ventana Modal de Vista Previa */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      width: 100%;
+      max-width: 960px;
+      height: 86vh;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .modal-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+    }
+    .modal-title {
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modal-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-close {
+      background: #cf222e;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-close:hover { background: #a40e26; }
+    .modal-body {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      padding: 12px;
+    }
+    .modal-body iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .modal-body img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .modal-body pre {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 16px;
+      overflow: auto;
+      background: #0d1117;
+      color: #e6edf3;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .empty-msg {
+      color: var(--muted);
+      padding: 24px;
+      text-align: center;
+      grid-column: 1 / -1;
+    }
   </style>
 </head>
 <body>
 
   <header>
     <div class="nav-container">
-      <a href="#inicio" class="brand">📁 Mi Repositorio Web</a>
+      <a href="#inicio" class="brand">📂 Mi Repositorio Web</a>
       <nav>
         <a href="#inicio" id="nav-inicio">Inicio</a>
         <a href="#documentos" id="nav-documentos">Documentos</a>
@@ -157,28 +319,58 @@
   </header>
 
   <main>
-    <!-- Pestaña Inicio -->
+    <!-- Inicio -->
     <section id="inicio" class="section">
       <div class="card">
-        <h1>Bienvenido al Portal del Repositorio</h1>
-        <p>Esta página lee automáticamente todo lo que subas al repositorio <strong>JhersonTorrez/Mi-repositorio-WEB</strong> en GitHub y lo muestra de forma ordenada.</p>
-        <a href="#documentos" class="btn btn-primary">Ver documentos →</a>
+        <h1>Portal y Visor de Documentos</h1>
+        <p class="subtitle">
+          Explora, filtra y visualiza en una ventana rápida los archivos PDF, imágenes, planos y código subidos a
+          <strong>JhersonTorrez/Mi-repositorio-WEB</strong>.
+        </p>
+        <a href="#documentos" class="btn btn-primary">Abrir visor de documentos →</a>
       </div>
     </section>
 
-    <!-- Pestaña Documentos -->
+    <!-- Visor de Documentos -->
     <section id="documentos" class="section">
       <div class="card">
         <h2>Explorador de Documentos</h2>
+        <p class="subtitle">Navega por carpetas o haz clic en <strong>Ver</strong> para abrir la vista previa rápida.</p>
+
         <div class="breadcrumb" id="breadcrumb"></div>
+
         <div class="toolbar">
           <input type="text" id="buscador" class="search-input" placeholder="Buscar archivo o carpeta...">
-          <a id="btn-github" class="btn" target="_blank">Ver carpeta en GitHub ↗</a>
+          <a id="btn-github" class="btn" target="_blank">Abrir en GitHub ↗</a>
         </div>
-        <div id="lista" class="file-list">Cargando archivos...</div>
+
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">Todos</button>
+          <button class="filter-btn" data-filter="dir">Carpetas</button>
+          <button class="filter-btn" data-filter="pdf">PDF</button>
+          <button class="filter-btn" data-filter="img">Imágenes</button>
+          <button class="filter-btn" data-filter="text">Texto / Código</button>
+        </div>
+
+        <div id="lista" class="file-grid">Cargando archivos...</div>
       </div>
     </section>
   </main>
+
+  <!-- Ventana emergente (Modal) -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title">Vista previa</span>
+        <div class="modal-actions">
+          <a id="modal-download" class="btn" target="_blank" download>Descargar</a>
+          <a id="modal-github" class="btn" target="_blank">GitHub ↗</a>
+          <button class="btn-close" id="modal-close">Cerrar ✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
 
   <script>
     const USUARIO = "JhersonTorrez";
@@ -187,31 +379,35 @@
 
     let rutaActual = CARPETA_BASE;
     let itemsActuales = [];
+    let filtroActivo = "all";
 
-    // Control de pestañas (#inicio, #documentos)
-    function actualizarVista() {
-      const hash = location.hash || "#inicio";
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.querySelectorAll("nav a").forEach(a => a.classList.remove("active"));
+    const EXT_IMG = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"];
+    const EXT_TEXT = [".txt", ".md", ".csv", ".json", ".py", ".c", ".h", ".cpp", ".js", ".html", ".css", ".sql", ".tex"];
 
-      if (hash === "#documentos") {
-        document.getElementById("documentos").classList.add("active");
-        document.getElementById("nav-documentos").classList.add("active");
-        cargarCarpeta(rutaActual);
-      } else {
-        document.getElementById("inicio").classList.add("active");
-        document.getElementById("nav-inicio").classList.add("active");
-      }
+    function obtenerTipo(item) {
+      if (item.type === "dir") return "dir";
+      const n = item.name.toLowerCase();
+      if (n.endsWith(".pdf")) return "pdf";
+      if (EXT_IMG.some(ext => n.endsWith(ext))) return "img";
+      if (EXT_TEXT.some(ext => n.endsWith(ext))) return "text";
+      return "other";
     }
 
-    function obtenerIcono(item) {
-      if (item.type === "dir") return "📁";
-      const n = item.name.toLowerCase();
-      if (n.endsWith(".pdf")) return "📕";
-      if (n.endsWith(".png") || n.endsWith(".jpg") || n.endsWith(".jpeg")) return "🖼️";
-      if (n.endsWith(".zip") || n.endsWith(".rar")) return "🗜️";
-      if (n.endsWith(".py") || n.endsWith(".c") || n.endsWith(".html") || n.endsWith(".js")) return "💻";
+    function obtenerIcono(tipo) {
+      if (tipo === "dir") return "📁";
+      if (tipo === "pdf") return "📕";
+      if (tipo === "img") return "🖼️";
+      if (tipo === "text") return "💻";
       return "📄";
+    }
+
+    function obtenerBadge(item, tipo) {
+      if (tipo === "dir") return `<span class="badge">Carpeta</span>`;
+      const ext = item.name.includes(".") ? item.name.split(".").pop().toLowerCase() : "archivo";
+      if (tipo === "pdf") return `<span class="badge pdf">${ext}</span>`;
+      if (tipo === "img") return `<span class="badge img">${ext}</span>`;
+      if (tipo === "text") return `<span class="badge code">${ext}</span>`;
+      return `<span class="badge">${ext}</span>`;
     }
 
     function formatearTamano(bytes) {
@@ -219,6 +415,21 @@
       if (bytes < 1024) return `${bytes} B`;
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function actualizarVista() {
+      const hash = location.hash || "#documentos";
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll("nav a").forEach(a => a.classList.remove("active"));
+
+      if (hash === "#inicio") {
+        document.getElementById("inicio").classList.add("active");
+        document.getElementById("nav-inicio").classList.add("active");
+      } else {
+        document.getElementById("documentos").classList.add("active");
+        document.getElementById("nav-documentos").classList.add("active");
+        cargarCarpeta(rutaActual);
+      }
     }
 
     function renderizarBreadcrumb(ruta) {
@@ -231,44 +442,132 @@
         btn.textContent = parte;
         btn.onclick = () => cargarCarpeta(rutaParcial);
         bc.appendChild(btn);
-        if (idx < partes.length - 1) bc.append(" / ");
+        if (idx < partes.length - 1) {
+          const sep = document.createElement("span");
+          sep.className = "sep";
+          sep.textContent = "/";
+          bc.appendChild(sep);
+        }
       });
     }
 
-    function renderizarLista(items) {
-      const lista = document.getElementById("lista");
-      lista.innerHTML = "";
+    function abrirVistaPrevia(item) {
+      const tipo = obtenerTipo(item);
+      const modal = document.getElementById("modal");
+      const body = document.getElementById("modal-body");
 
-      if (!items.length) {
-        lista.innerHTML = "<p>No se encontraron archivos en esta carpeta.</p>";
+      document.getElementById("modal-title").textContent = item.name;
+      document.getElementById("modal-download").href = item.download_url;
+      document.getElementById("modal-github").href = item.html_url;
+      body.innerHTML = "<p>Cargando vista previa...</p>";
+      modal.classList.add("open");
+
+      if (tipo === "img") {
+        const img = document.createElement("img");
+        img.src = item.download_url;
+        img.alt = item.name;
+        body.innerHTML = "";
+        body.appendChild(img);
+      } else if (tipo === "pdf") {
+        const viewerUrl = `https://docs.google.com/gview?url=${encodeURIComponent(item.download_url)}&embedded=true`;
+        body.innerHTML = `<iframe src="${viewerUrl}"></iframe>`;
+      } else if (tipo === "text") {
+        fetch(item.download_url)
+          .then(r => r.text())
+          .then(texto => {
+            const pre = document.createElement("pre");
+            pre.textContent = texto;
+            body.innerHTML = "";
+            body.appendChild(pre);
+          })
+          .catch(() => {
+            body.innerHTML = "<p>No se pudo cargar el contenido del archivo.</p>";
+          });
+      } else {
+        body.innerHTML = `
+          <div style="text-align:center; padding: 30px;">
+            <p style="font-size:1.1rem; margin-bottom:14px;">Este tipo de archivo no admite vista previa rápida.</p>
+            <a class="btn btn-primary" href="${item.download_url}" target="_blank" download>Descargar ${item.name}</a>
+          </div>
+        `;
+      }
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal").classList.remove("open");
+      document.getElementById("modal-body").innerHTML = "";
+    }
+
+    document.getElementById("modal-close").onclick = cerrarModal;
+    document.getElementById("modal").addEventListener("click", e => {
+      if (e.target.id === "modal") cerrarModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") cerrarModal();
+    });
+
+    function renderizarLista() {
+      const lista = document.getElementById("lista");
+      const query = document.getElementById("buscador").value.toLowerCase();
+
+      let filtrados = itemsActuales.filter(item => {
+        const coincideTexto = item.name.toLowerCase().includes(query);
+        const tipo = obtenerTipo(item);
+        const coincideFiltro = filtroActivo === "all" || tipo === filtroActivo;
+        return coincideTexto && coincideFiltro;
+      });
+
+      filtrados.sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : 1));
+
+      if (!filtrados.length) {
+        lista.innerHTML = `<div class="empty-msg">No se encontraron elementos en esta carpeta con el filtro actual.</div>`;
         return;
       }
 
-      // Ordenar: carpetas primero, luego archivos
-      items.sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : 1));
+      lista.innerHTML = "";
+      filtrados.forEach(item => {
+        const tipo = obtenerTipo(item);
+        const card = document.createElement("div");
+        card.className = "file-card";
 
-      items.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "file-item";
-
-        const esCarpeta = item.type === "dir";
-        div.innerHTML = `
-          <div class="file-info">
-            <span class="file-icon">${obtenerIcono(item)}</span>
-            <div>
+        card.innerHTML = `
+          <div class="file-top">
+            <span class="file-icon">${obtenerIcono(tipo)}</span>
+            <div class="file-info">
               <div class="file-name">${item.name}</div>
-              <div class="file-meta">${esCarpeta ? "Carpeta" : formatearTamano(item.size)}</div>
+              <div class="file-meta">
+                ${tipo === "dir" ? "Subcarpeta" : formatearTamano(item.size)}
+                ${obtenerBadge(item, tipo)}
+              </div>
             </div>
           </div>
-          <div class="actions">
-            ${esCarpeta
-              ? `<button class="btn btn-primary" onclick="cargarCarpeta('${item.path}')">Abrir</button>`
-              : `<a class="btn" href="${item.html_url}" target="_blank">Ver</a>
-                 <a class="btn btn-primary" href="${item.download_url}" target="_blank" download>Descargar</a>`
-            }
-          </div>
+          <div class="actions"></div>
         `;
-        lista.appendChild(div);
+
+        const actions = card.querySelector(".actions");
+        if (tipo === "dir") {
+          const btnAbrir = document.createElement("button");
+          btnAbrir.className = "btn btn-primary";
+          btnAbrir.textContent = "Abrir carpeta";
+          btnAbrir.onclick = () => cargarCarpeta(item.path);
+          actions.appendChild(btnAbrir);
+        } else {
+          const btnVer = document.createElement("button");
+          btnVer.className = "btn btn-primary";
+          btnVer.textContent = "Ver";
+          btnVer.onclick = () => abrirVistaPrevia(item);
+          actions.appendChild(btnVer);
+
+          const btnDesc = document.createElement("a");
+          btnDesc.className = "btn";
+          btnDesc.href = item.download_url;
+          btnDesc.target = "_blank";
+          btnDesc.setAttribute("download", "");
+          btnDesc.textContent = "Descargar";
+          actions.appendChild(btnDesc);
+        }
+
+        lista.appendChild(card);
       });
     }
 
@@ -277,7 +576,7 @@
       renderizarBreadcrumb(ruta);
       document.getElementById("btn-github").href = `https://github.com/${USUARIO}/${REPO}/tree/main/${ruta}`;
       const lista = document.getElementById("lista");
-      lista.innerHTML = "<p>Cargando archivos...</p>";
+      lista.innerHTML = `<div class="empty-msg">Cargando contenido de <strong>${ruta}</strong>...</div>`;
 
       fetch(`https://api.github.com/repos/${USUARIO}/${REPO}/contents/${ruta}`)
         .then(res => {
@@ -286,16 +585,23 @@
         })
         .then(data => {
           itemsActuales = Array.isArray(data) ? data : [];
-          renderizarLista(itemsActuales);
+          renderizarLista();
         })
         .catch(() => {
-          lista.innerHTML = `<p>Aún no existe la carpeta <strong>${ruta}</strong> o está vacía.</p>`;
+          itemsActuales = [];
+          lista.innerHTML = `<div class="empty-msg">La carpeta <strong>${ruta}</strong> aún no existe o está vacía.</div>`;
         });
     }
 
-    document.getElementById("buscador").addEventListener("input", e => {
-      const q = e.target.value.toLowerCase();
-      renderizarLista(itemsActuales.filter(item => item.name.toLowerCase().includes(q)));
+    document.getElementById("buscador").addEventListener("input", renderizarLista);
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        filtroActivo = btn.dataset.filter;
+        renderizarLista();
+      });
     });
 
     window.addEventListener("hashchange", actualizarVista);

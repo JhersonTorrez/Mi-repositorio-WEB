@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Documentos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 750px; margin: 40px auto; padding: 0 20px; background: #f6f8fa; color: #24292f; }
+    h1 { border-bottom: 1px solid #d0d7de; padding-bottom: 10px; }
+    .archivo { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #fff; border: 1px solid #d0d7de; border-radius: 8px; margin-bottom: 10px; }
+    a { text-decoration: none; color: #0969da; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>Documentos del Repositorio</h1>
+  <div id="lista">Cargando archivos...</div>
+
+  <script>
+    const usuario = "JhersonTorrez";
+    const repo = "Mi-repositorio-WEB"; // Si cambiaste el nombre del repo, cámbialo aquí también
+    const carpeta = "documentos";
+
+    fetch(`https://api.github.com/repos/${usuario}/${repo}/contents/${carpeta}`)
+      .then(res => {
+        if (!res.ok) throw new Error("No se encontró la carpeta");
+        return res.json();
+      })
+      .then(archivos => {
+        const lista = document.getElementById("lista");
+        lista.innerHTML = "";
+        archivos.forEach(item => {
+          lista.innerHTML += `
+            <div class="archivo">
+              <span>📄 ${item.name}</span>
+              <a href="${item.html_url}" target="_blank">Ver archivo</a>
+            </div>
+          `;
+        });
+      })
+      .catch(() => {
+        document.getElementById("lista").innerText = "Aún no hay archivos en la carpeta 'documentos'.";
+      });
+  </script>
+</body>
+</html>
